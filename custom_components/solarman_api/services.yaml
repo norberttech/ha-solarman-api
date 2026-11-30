@@ -63,7 +63,7 @@ import_historical_statistics:
         date:
     device_sn:
       name: Device serial number
-      description: Limit to a specific inverter serial number. Defaults to the first inverter on the station.
+      description: Limit to a specific inverter serial number. Defaults to the first inverter on the station; with several micro inverters, run it once per serial number.
       required: false
       example: SP1ES110M72141
       selector:

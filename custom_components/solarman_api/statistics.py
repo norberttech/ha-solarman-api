@@ -473,7 +473,7 @@ async def async_import_historical_statistics(
                 cd_key,
                 historical_key,
             )
-            per_channel[historical_key] = {"daily": 0, "hourly": 0}
+            per_channel[historical_key] = {"daily": 0, "hourly": 0, "short_term": 0}
             continue
         # live_value only needed as a fallback when the 5-min endpoint has
         # no samples yet; re-resolve it now that stats are cleared.

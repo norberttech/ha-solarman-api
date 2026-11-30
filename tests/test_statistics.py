@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from unittest.mock import AsyncMock, MagicMock
 
 from pytest import approx as pytest_approx
 
@@ -16,6 +17,7 @@ from custom_components.solarman_api.statistics import (
     _build_today_short_term_rows,
     _parse_collect_time,
     _parse_epoch,
+    async_import_historical_statistics,
 )
 
 
@@ -278,3 +280,25 @@ def test_max_window_days_respects_api_cap() -> None:
     # historical queries with timeType=2. Keep this <= 31 so each chunk is
     # guaranteed to hit the capped ceiling rather than silently return nothing.
     assert 1 <= MAX_WINDOW_DAYS <= 31
+
+
+async def test_import_without_registered_sensors_returns_complete_summary(hass) -> None:
+    """Channels with no live entity must not break the summary's `short_term` total."""
+    client = MagicMock()
+    client.historical = AsyncMock(return_value={"paramDataList": []})
+    devices = [{"deviceSn": "SN_NO_SENSORS", "deviceType": "INVERTER"}]
+
+    result = await async_import_historical_statistics(
+        hass,
+        client,
+        devices,
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 1, 2),
+    )
+
+    assert result["total"] == 0
+    assert result["channels"]["generation"] == {
+        "daily": 0,
+        "hourly": 0,
+        "short_term": 0,
+    }

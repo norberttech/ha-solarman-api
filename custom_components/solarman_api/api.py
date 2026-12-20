@@ -246,7 +246,8 @@ def _parse_retry_after(header_value: str | None) -> int:
 async def _decode_json(body: str) -> dict[str, Any]:
     import json as _json
 
-    data = _json.loads(body)
+    # strict=False: Solarman returns raw control characters (e.g. tabs) inside strings.
+    data = _json.loads(body, strict=False)
     if not isinstance(data, dict):
         raise ValueError("expected JSON object")
     return data

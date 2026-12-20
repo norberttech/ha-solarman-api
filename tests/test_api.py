@@ -274,3 +274,19 @@ async def test_json_parse_error_raises_api_error(session):
         m.post(CURRENT_URL, body="<html>nope</html>", status=200)
         with pytest.raises(SolarmanApiError):
             await client.current_data("SN1")
+
+
+@pytest.mark.asyncio
+async def test_list_devices_accepts_raw_control_chars_and_no_success_field(session):
+    client = _make_client(session)
+    devices_url = f"{BASE_URL}/station/v1.0/device"
+    with aioresponses() as m:
+        m.post(TOKEN_URL, payload={"success": True, "access_token": "tok"})
+        m.post(
+            devices_url,
+            body='{"total":1,"deviceListItems":[{"deviceSn":"SN1","deviceName":"a\tb"}]}',
+        )
+        await client.authenticate()
+        devices = await client.list_devices(1)
+
+    assert devices == [{"deviceSn": "SN1", "deviceName": "a\tb"}]
